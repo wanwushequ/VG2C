@@ -260,13 +260,14 @@ jobs:
           COUNT=$(grep -c '^\s*-\s*name:' "$OUTPUT" || true)
           echo "检测到节点数量: $COUNT"
           if [ "$COUNT" -lt 2 ]; then
-            echo "节点数量不足 2 个，文件无效，终止本次任务"
-            exit 1
+            echo "该地区暂无节点，跳过本次"
+            echo "skip=true" >> $GITHUB_OUTPUT
+            exit 0
           fi
           echo "文件有效，节点数: $COUNT"
 
       - name: Clean ${{ matrix.output }} (keep only proxies section)
-        if: steps.fetch.outputs.success == 'true'
+        if: steps.fetch.outputs.success == 'true' && steps.validate.outputs.skip != 'true'
         env:
           OUTPUT: ${{ matrix.output }}
         run: |
@@ -311,7 +312,7 @@ jobs:
           PYEOF
 
       - name: Show cleaned summary for ${{ matrix.output }}
-        if: steps.fetch.outputs.success == 'true'
+        if: steps.fetch.outputs.success == 'true' && steps.validate.outputs.skip != 'true'
         env:
           OUTPUT: ${{ matrix.output }}
         run: |
@@ -352,7 +353,7 @@ jobs:
           fi
 
       - name: Commit and push ${{ matrix.output }}
-        if: steps.fetch.outputs.success == 'true'
+        if: steps.fetch.outputs.success == 'true' && steps.validate.outputs.skip != 'true'
         env:
           OUTPUT: ${{ matrix.output }}
         run: |
